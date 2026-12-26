@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#090b0f" />
+  <meta name="description" content="ومضة ستوديو — تطبيق صناعة ومونتاج فيديوهات AI بلا حدود، بدون علامة مائية، للأندرويد." />
+  <title>ومضة ستوديو | Wamda AI Studio</title>
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=JetBrains+Mono:wght@500;600&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Studio Header -->
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M7 4.8L19.5 12L7 19.2V4.8Z" stroke="#ff6b35" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M4 16.5L20 7.5" stroke="#1fd1b8" stroke-width="1.9" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="brand-meta">
+          <div class="brand-name" id="brandTitle">ومضة ستوديو</div>
+          <div class="brand-sub" id="brandSub">بلا حدود • بدون علامة مائية</div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button class="icon-btn" id="btnProjects" title="المشاريع المحفوظة" aria-label="المشاريع">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          </svg>
+        </button>
+        <button class="icon-btn" id="btnUndo" title="تراجع" aria-label="تراجع">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 14L4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/>
+          </svg>
+        </button>
+        <button class="icon-btn" id="btnRedo" title="إعادة" aria-label="إعادة">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 14l5-5-5-5"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/>
+          </svg>
+        </button>
+        <button class="ratio-pill" id="btnRatio" title="تغيير مقاس الفيديو">9:16</button>
+        <button class="btn-export" id="btnOpenExport">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>
+          </svg>
+          <span id="exportLabel">تصدير</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace (Mobile vertical / Desktop split) -->
+    <main class="workspace">
+      <!-- Live Preview Stage -->
+      <section class="stage-section">
+        <div class="canvas-frame">
+          <canvas id="studioCanvas" width="720" height="1280"></canvas>
+          <div class="canvas-badge">
+            <span class="dot"></span>
+            <span id="stageResBadge">9:16 • 30fps</span>
+          </div>
+        </div>
+
+        <!-- Transport Bar -->
+        <div class="transport">
+          <div class="transport-left">
+            <button class="t-btn" id="btnRestart" title="بداية الفيديو" aria-label="بداية">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 20L9 12l10-8v16z"/><line x1="5" y1="19" x2="5" y2="5"/>
+              </svg>
+            </button>
+            <button class="play-btn" id="btnPlayPause" title="تشغيل / إيقاف" aria-label="تشغيل">
+              <svg id="playIcon" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>
+            </button>
+            <div class="timecode"><b id="tcNow">00:00.0</b> <span>/ <span id="tcTotal">00:12.0</span></span></div>
+          </div>
+
+          <div class="transport-right">
+            <button class="t-btn active" id="btnBeatToggle" title="تفعيل نبض الإيقاع" aria-label="نبض الإيقاع">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+              </svg>
+            </button>
+            <button class="t-btn" id="btnLang" title="AR / EN" aria-label="اللغة">
+              <span style="font-size:10.5px;font-weight:800;font-family:var(--font-mono)" id="langBadge">EN</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Studio Inspector & Timeline Panels -->
+      <section class="panel-section">
+        <div class="panel-scroll">
+
+          <!-- TAB 1: TIMELINE & EDIT -->
+          <div class="tab-pane active" id="pane-edit">
+            <div class="sec-head">
+              <div class="sec-title">
+                <span>التايم لاين والمشاهد</span>
+                <span class="tag" id="clipCountTag">4 مشاهد</span>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-sm btn-teal" id="btnAddMedia">+ صورة/فيديو</button>
+                <button class="btn btn-sm btn-primary" id="btnAddScene">+ مشهد AI</button>
+              </div>
+            </div>
+
+            <div class="timeline-wrap">
+              <div class="timeline-ruler">
+                <span>0.0s</span>
+                <span id="rulerMid">6.0s</span>
+                <span id="rulerEnd">12.0s</span>
+              </div>
+              <input type="range" id="playheadScrubber" class="scrubber-bar" min="0" max="12" step="0.05" value="0" aria-label="شريط الوقت" />
+              <div class="track-row" id="timelineClipsRow"></div>
+              <div class="mini-track caption-bar" id="timelineCaptionBar">كابشن عربي متحرك</div>
+              <div class="mini-track audio-bar" id="timelineAudioBar">
+                <span id="audioTrackLabel">موسيقى سينمائية مدمجة</span>
+                <div class="beat-dots" id="beatDots"></div>
+              </div>
+            </div>
+
+            <!-- Selected Clip Inspector -->
+            <div class="card" id="clipInspector">
+              <div class="sec-head">
+                <div class="sec-title">
+                  <span>تعديل المشهد المحدد</span>
+                  <span class="tag tag-gold" id="selectedClipBadge">#1</span>
+                </div>
+                <div class="btn-row">
+                  <button class="btn btn-sm" id="btnMovePrev" title="نقل لليسار">←</button>
+                  <button class="btn btn-sm" id="btnMoveNext" title="نقل لليمين">→</button>
+                  <button class="btn btn-sm" id="btnSplitClip" title="تقسيم">قص</button>
+                  <button class="btn btn-sm" id="btnDupClip" title="نسخ">نسخ</button>
+                  <button class="btn btn-sm btn-danger" id="btnDelClip" title="حذف">حذف</button>
+                </div>
+              </div>
+
+              <div class="field">
+                <label>مدة المشهد <span class="val" id="clipDurVal">3.0s</span></label>
+                <input type="range" class="slider" id="clipDurSlider" min="0.8" max="12" step="0.1" value="3.0" />
+              </div>
+
+              <div class="field">
+                <label>خلفية AI مدمجة (تعمل أوفلاين بلا حدود)</label>
+                <div class="tile-grid" id="scenePickerGrid"></div>
+              </div>
+
+              <div class="field-row">
+                <div class="field">
+                  <label>حركة الكاميرا (Keyframes)</label>
+                  <select class="select" id="clipMotionSelect">
+                    <option value="zoomIn">تقريب سينمائي (Zoom In)</option>
+                    <option value="zoomOut">إبعاد (Zoom Out)</option>
+                    <option value="panLeft">سحب لليسار (Pan L)</option>
+                    <option value="panRight">سحب لليمين (Pan R)</option>
+                    <option value="float">طفو ناعم (Float)</option>
+                    <option value="punch">دخول قوي (Punch)</option>
+                    <option value="static">ثابت (Static)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>الانتقال (Transition)</label>
+                  <select class="select" id="clipTransSelect">
+                    <option value="cut">قطع مباشر (Cut)</option>
+                    <option value="fade">تلاشي ناعم (Fade)</option>
+                    <option value="slide">انزلاق (Slide)</option>
+                    <option value="zoom">زوم سريع (Zoom)</option>
+                    <option value="flash">فلاش أبيض (Flash)</option>
+                    <option value="filmburn">حرق فيلم (Film Burn)</option>
+                    <option value="wipe">مسح (Wipe)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field">
+                <label>منحنى السرعة (Speed Curve)</label>
+                <div class="chip-grid" id="speedCurveChips">
+                  <button class="chip active" data-curve="ease">ناعم (Ease)</button>
+                  <button class="chip" data-curve="linear">ثابت (Linear)</button>
+                  <button class="chip" data-curve="ramp">متسارع (Ramp)</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: SCRIPT-TO-VIDEO & SMART AI -->
+          <div class="tab-pane" id="pane-ai">
+            <div class="sec-head">
+              <div class="sec-title">
+                <span>محول النص إلى فيديو</span>
+                <span class="tag">أوفلاين بلا حدود</span>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="field">
+                <label>قوالب جاهزة سريعة (Reels / TikTok / YouTube)</label>
+                <div class="chip-grid" id="scriptTemplateChips"></div>
+              </div>
+              <div class="field">
+                <label>اكتب السكريبت (كل سطر = مشهد + كابشن متحرك تلقائي)</label>
+                <textarea class="textarea" id="scriptInput" placeholder="اكتب فكرة الفيديو أو السكريبت هنا..."></textarea>
+              </div>
+              <div class="field">
+                <label>ستايل المشاهد المولدة</label>
+                <select class="select" id="scriptSceneStyle">
+                  <option value="auto">متنوع تلقائي ذكي (Smart Mix)</option>
+                  <option value="aurora">شفق كوني</option>
+                  <option value="horizon">أفق نيون</option>
+                  <option value="liquid">ذهب سائل</option>
+                  <option value="starfield">سفر النجوم</option>
+                  <option value="bokeh">بوكيه سينمائي</option>
+                  <option value="waves">موجات صوتية</option>
+                  <option value="retrowave">شبكة شمسية</option>
+                  <option value="dust">غبار ذهبي</option>
+                </select>
+              </div>
+              <button class="btn btn-primary btn-block" id="btnGenerateFromScript">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2l2.4 7.4H22l-6 4.6 2.3 7L12 16.4 5.7 21l2.3-7L2 9.4h7.6z"/>
+                </svg>
+                <span>إنشاء الفيديو والمشاهد والكابشن فوراً</span>
+              </button>
+            </div>
+
+            <div class="card">
+              <div class="sec-title">
+                <span>محسّن أوامر الذكاء الاصطناعي (Prompt Enhancer)</span>
+              </div>
+              <div class="field">
+                <input class="input" id="promptIdeaInput" placeholder="مثال: سيارة رياضية في شوارع القاهرة ليلاً تحت المطر" />
+              </div>
+              <div class="field-row">
+                <select class="select" id="promptMoodSelect">
+                  <option value="cinematic">سينمائي ARRI</option>
+                  <option value="commercial">إعلان فاخر 120fps</option>
+                  <option value="cyber">سايبر بانك ومطر</option>
+                  <option value="nature">درون طبيعي</option>
+                  <option value="anime">أنمي سينمائي</option>
+                </select>
+                <button class="btn btn-teal" id="btnEnhancePrompt">تحسين الأمر</button>
+              </div>
+              <textarea class="textarea input-mono" id="promptEnhancedOut" readonly placeholder="سيظهر الأمر السينمائي الجاهز لـ Veo / Kling / Wan / ComfyUI هنا..."></textarea>
+              <button class="btn btn-sm" id="btnCopyPrompt">نسخ الأمر</button>
+            </div>
+          </div>
+
+          <!-- TAB 3: KINETIC CAPTIONS -->
+          <div class="tab-pane" id="pane-captions">
+            <div class="sec-head">
+              <div class="sec-title">
+                <span>الكابشن العربي المتحرك</span>
+                <span class="tag tag-gold">6 ستايلات فيروسية</span>
+              </div>
+              <button class="btn btn-sm btn-teal" id="btnAddCaption">+ إضافة جملة</button>
+            </div>
+
+            <div class="card">
+              <div class="field">
+                <label>ستايل الحركة والتصميم</label>
+                <div class="tile-grid tile-grid-3" id="captionStyleGrid"></div>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label>حجم الخط <span class="val" id="capSizeVal">100%</span></label>
+                  <input type="range" class="slider" id="capSizeSlider" min="60" max="150" value="100" />
+                </div>
+                <div class="field">
+                  <label>مكان النص</label>
+                  <select class="select" id="capPosSelect">
+                    <option value="bottom">أسفل (Reels Safe)</option>
+                    <option value="center">منتصف الشاشة</option>
+                    <option value="top">أعلى الشاشة</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field">
+                <label>لون الكلمة النشطة (Highlight)</label>
+                <div class="swatch-row" id="capColorSwatches">
+                  <button class="color-dot active" data-color="#f5c451" style="background:#f5c451" aria-label="ذهبي"></button>
+                  <button class="color-dot" data-color="#ff6b35" style="background:#ff6b35" aria-label="برتقالي"></button>
+                  <button class="color-dot" data-color="#1fd1b8" style="background:#1fd1b8" aria-label="تركواز"></button>
+                  <button class="color-dot" data-color="#ffffff" style="background:#ffffff" aria-label="أبيض"></button>
+                  <button class="color-dot" data-color="#ff4d79" style="background:#ff4d79" aria-label="وردي"></button>
+                  <button class="color-dot" data-color="#60a5fa" style="background:#60a5fa" aria-label="أزرق"></button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="sec-head">
+                <div class="sec-title"><span>نصوص المشاهد</span></div>
+                <button class="btn btn-sm" id="btnAutoCapFromScenes">إعادة توزيع تلقائي</button>
+              </div>
+              <div class="caption-list" id="captionList"></div>
+            </div>
+          </div>
+
+          <!-- TAB 4: AUDIO, BEAT SYNC & VOICEOVER -->
+          <div class="tab-pane" id="pane-audio">
+            <div class="sec-head">
+              <div class="sec-title">
+                <span>الصوت والموسيقى ومزامنة الإيقاع</span>
+                <span class="tag">بدون حقوق نشر</span>
+              </div>
+              <button class="btn btn-sm btn-teal" id="btnUploadAudio">رفع صوت MP3</button>
+            </div>
+
+            <div class="card">
+              <div class="field">
+                <label>موسيقى مولدة ذكياً (Zero Copyright)</label>
+                <div class="chip-grid" id="musicStyleChips"></div>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label>مستوى الموسيقى <span class="val" id="musicVolVal">70%</span></label>
+                  <input type="range" class="slider" id="musicVolSlider" min="0" max="100" value="70" />
+                </div>
+                <div class="field">
+                  <label>السرعة (BPM) <span class="val" id="bpmVal">92</span></label>
+                  <input type="range" class="slider" id="bpmSlider" min="70" max="150" value="92" />
+                </div>
+              </div>
+              <button class="btn btn-teal btn-block" id="btnBeatSync">
+                مزامنة تقطيع المشاهد مع إيقاع الموسيقى (Auto Beat Sync)
+              </button>
+              <div class="muted-note" id="beatStatusNote">تم تحليل الإيقاع تلقائياً — يمكنك تفعيل/إلغاء النبض البصري من زر الموجة أسفل المعاينة.</div>
+            </div>
+
+            <div class="card">
+              <div class="sec-title"><span>التعليق الصوتي (Voiceover & TTS)</span></div>
+              <div class="btn-row">
+                <button class="btn btn-primary" id="btnRecordVoice">تسجيل صوتي بالميكروفون</button>
+                <button class="btn btn-danger btn-sm" id="btnClearVoice" style="display:none">حذف التسجيل</button>
+              </div>
+              <div class="field">
+                <label>مستوى صوت التعليق <span class="val" id="voiceVolVal">100%</span></label>
+                <input type="range" class="slider" id="voiceVolSlider" min="0" max="150" value="100" />
+              </div>
+              <div class="divider"></div>
+              <div class="field">
+                <label>قراءة السكريبت بصوت ذكي (Text-to-Speech)</label>
+                <div class="btn-row">
+                  <button class="btn btn-sm btn-teal" id="btnSpeakPreview">استماع للسكريبت بالعربية</button>
+                  <button class="btn btn-sm" id="btnStopSpeak">إيقاف القراءة</button>
+                </div>
+                <div class="muted-note">داخل تطبيق الأندرويد يعمل محرك الصوت العربي المدمج في النظام أوفلاين بدون إنترنت.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 5: COLOR GRADING + REAL BYOK AI HUB -->
+          <div class="tab-pane" id="pane-grade">
+            <div class="sec-head">
+              <div class="sec-title">
+                <span>تصحيح الألوان والفلاتر السينمائية</span>
+              </div>
+              <button class="btn btn-sm" id="btnResetGrade">إعادة ضبط</button>
+            </div>
+
+            <div class="card">
+              <div class="tile-grid" id="lutGrid"></div>
+              <div class="field-row">
+                <div class="field">
+                  <label>الإضاءة <span class="val" id="gBrightVal">100%</span></label>
+                  <input type="range" class="slider" id="gBright" min="60" max="145" value="100" />
+                </div>
+                <div class="field">
+                  <label>التباين <span class="val" id="gContrastVal">100%</span></label>
+                  <input type="range" class="slider" id="gContrast" min="60" max="160" value="100" />
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label>التشبع <span class="val" id="gSatVal">100%</span></label>
+                  <input type="range" class="slider" id="gSat" min="0" max="180" value="100" />
+                </div>
+                <div class="field">
+                  <label>دفء الألوان <span class="val" id="gWarmVal">0%</span></label>
+                  <input type="range" class="slider" id="gWarm" min="0" max="100" value="0" />
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label>الظل المحيطي <span class="val" id="gVigVal">35%</span></label>
+                  <input type="range" class="slider" id="gVig" min="0" max="100" value="35" />
+                </div>
+                <div class="field">
+                  <label>تسرب ضوء (Leak) <span class="val" id="gLeakVal">18%</span></label>
+                  <input type="range" class="slider" id="gLeak" min="0" max="100" value="18" />
+                </div>
+              </div>
+              <div class="field">
+                <label>حبيبات فيلم (Film Grain) <span class="val" id="gGrainVal">12%</span></label>
+                <input type="range" class="slider" id="gGrain" min="0" max="100" value="12" />
+              </div>
+            </div>
+
+            <!-- Real Cloud / Self-Hosted AI Hub (BYOK) -->
+            <div class="sec-head" style="margin-top:4px">
+              <div class="sec-title">
+                <span>مركز الذكاء الاصطناعي الخارجي (BYOK)</span>
+                <span class="tag tag-gold">حقيقي بلا قيود التطبيق</span>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="muted-note">
+                المفاتيح تُحفظ محلياً على جهازك فقط. اربط حسابك أو سيرفرك الخاص (ComfyUI / RunPod / Colab) لتوليد لقطات وصور AI حقيقية وإضافتها فوراً للتايم لاين.
+              </div>
+              <div class="field">
+                <label>مزود الخدمة</label>
+                <select class="select" id="aiProviderSelect">
+                  <option value="gemini">Google Gemini API (توليد سكريبت احترافي)</option>
+                  <option value="fal">Fal.ai (فيديو / صور: Kling, Wan, Flux)</option>
+                  <option value="replicate">Replicate (فيديو / صور بأي نموذج)</option>
+                  <option value="huggingface">Hugging Face Inference API</option>
+                  <option value="custom">سيرفر خاص / ComfyUI URL (بلا حدود حقيقية)</option>
+                </select>
+              </div>
+              <div class="field" id="aiKeyWrap">
+                <label>مفتاح API (محفوظ محلياً فقط)</label>
+                <input class="input input-mono" type="password" id="aiApiKeyInput" placeholder="sk-... أو key-..." />
+              </div>
+              <div class="field" id="aiModelWrap">
+                <label>اسم النموذج (Model ID)</label>
+                <input class="input input-mono" id="aiModelInput" placeholder="fal-ai/flux/schnell" />
+              </div>
+              <div class="field" id="aiUrlWrap" style="display:none">
+                <label>رابط السيرفر الخاص (Endpoint URL)</label>
+                <input class="input input-mono" id="aiCustomUrlInput" placeholder="http://192.168.1.10:8188/api/generate" />
+              </div>
+              <div class="field">
+                <label>الوصف / الموضوع (Prompt)</label>
+                <textarea class="textarea" id="aiPromptInput" placeholder="صف المشهد أو موضوع السكريبت الذي تريد توليده..."></textarea>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-primary" id="btnRunAiJob" style="flex:1">توليد بالذكاء الاصطناعي</button>
+                <button class="btn" id="btnSaveAiCfg">حفظ الإعدادات</button>
+              </div>
+              <div class="log-box" id="aiLogBox">Ready. Configure your own API key or local ComfyUI endpoint to generate directly from this device.</div>
+              <div class="ai-result-preview" id="aiResultBox" style="display:none"></div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Studio Navigation Dock -->
+    <nav class="bottom-dock" aria-label="أدوات الاستوديو">
+      <button class="dock-btn active" data-tab="edit">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="4" width="20" height="16" rx="2"/><line x1="8" y1="4" x2="8" y2="20"/><line x1="16" y1="4" x2="16" y2="20"/>
+        </svg>
+        <span>مونتاج</span>
+      </button>
+      <button class="dock-btn" data-tab="ai">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2l2.4 7.4H22l-6 4.6 2.3 7L12 16.4 5.7 21l2.3-7L2 9.4h7.6z"/>
+        </svg>
+        <span>سكريبت AI</span>
+      </button>
+      <button class="dock-btn" data-tab="captions">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 7V4h16v3"/><line x1="12" y1="4" x2="12" y2="20"/><line x1="9" y1="20" x2="15" y2="20"/>
+        </svg>
+        <span>كابشن</span>
+      </button>
+      <button class="dock-btn" data-tab="audio">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+        </svg>
+        <span>صوت وإيقاع</span>
+      </button>
+      <button class="dock-btn" data-tab="grade">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M12 8h7"/><path d="M12 16h5"/>
+        </svg>
+        <span>فلاتر و AI</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Hidden file pickers -->
+  <input type="file" id="mediaFileInput" class="hidden-input" accept="image/*,video/*" multiple />
+  <input type="file" id="audioFileInput" class="hidden-input" accept="audio/*" />
+
+  <!-- Export Modal -->
+  <div class="modal-backdrop" id="exportModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>تصدير الفيديو بلا حدود</h2>
+        <button class="icon-btn" id="btnCloseExport" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>الدقة (بدون علامة مائية)</label>
+          <select class="select" id="expResSelect">
+            <option value="720">720p HD (سريع وممتاز)</option>
+            <option value="1080" selected>1080p Full HD (احترافي)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>الإطارات (FPS)</label>
+          <select class="select" id="expFpsSelect">
+            <option value="24">24 fps (سينمائي)</option>
+            <option value="30" selected>30 fps (معياري)</option>
+            <option value="60">60 fps (سلس جداً)</option>
+          </select>
+        </div>
+      </div>
+      <div class="card-subtle">
+        <div class="muted-note" id="exportEngineInfo">سيتم تصدير الفيديو بالكامل محلياً بدون أي علامة مائية أو حدود لعدد التصدير.</div>
+      </div>
+      <div id="exportProgressWrap" style="display:none;flex-direction:column;gap:8px">
+        <div style="display:flex;justify-content:space-between;font-size:12px">
+          <span id="expStatusText">جاري الريندر...</span>
+          <span id="expPercentText" style="font-family:var(--font-mono);color:var(--gold)">0%</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="expProgressFill"></div></div>
+      </div>
+      <div id="exportDoneWrap" style="display:none;flex-direction:column;gap:8px">
+        <div style="color:var(--teal);font-weight:700;font-size:13px" id="expDoneMsg">تم التصدير بنجاح!</div>
+        <video id="expPreviewVideo" controls playsinline style="width:100%;max-height:220px;border-radius:10px;background:#000"></video>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="btnShareExport" style="flex:1;display:none">مشاركة الفيديو</button>
+          <a class="btn btn-teal" id="btnDownloadExport" download="wamda-video.webm" style="flex:1;text-decoration:none">تحميل الفيديو</a>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary btn-block" id="btnStartExport">ابدأ التصدير الآن</button>
+        <button class="btn btn-danger btn-block" id="btnCancelExport" style="display:none">إلغاء التصدير</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Projects Modal -->
+  <div class="modal-backdrop" id="projectsModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>مشاريعك المحفوظة (بلا حدود)</h2>
+        <button class="icon-btn" id="btnCloseProjects" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="btn-row">
+        <input class="input" id="projectNameInput" placeholder="اسم المشروع الجديد" style="flex:1" />
+        <button class="btn btn-primary" id="btnNewProject">مشروع جديد</button>
+      </div>
+      <div id="projectsList" style="display:flex;flex-direction:column;gap:6px;max-height:260px;overflow-y:auto"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="scenes.js"></script>
+  <script src="audio.js"></script>
+  <script src="ai.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
