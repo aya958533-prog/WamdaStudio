@@ -117,6 +117,55 @@ public class MainActivity extends Activity {
         });
 
         webView.loadUrl("file:///android_asset/www/index.html");
+        handleShareIntent(getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleShareIntent(intent);
+    }
+
+    private void handleShareIntent(Intent intent) {
+        if (intent == null || webView == null) return;
+        String action = intent.getAction();
+        String type = intent.getType();
+        if (!Intent.ACTION_SEND.equals(action) || type == null) return;
+
+        if (type.startsWith("text/")) {
+            String shared = intent.getStringExtra(Intent.EXTRA_TEXT);
+            if (shared != null && !shared.trim().isEmpty()) {
+                final String escaped = org.json.JSONObject.quote(shared.trim());
+                webView.postDelayed(() -> {
+                    if (webView != null) {
+                        webView.evaluateJavascript("window.onWamdaSharedLink && window.onWamdaSharedLink(" + escaped + ");", null);
+                    }
+                }, 700);
+            }
+        } else if (type.startsWith("video/")) {
+            Uri vidUri = intent.getParcelableExtra(Intent.EXTRA_STREAM);
+            if (vidUri != null) {
+                try {
+                    java.io.InputStream is = getContentResolver().openInputStream(vidUri);
+                    if (is != null) {
+                        java.io.File out = new java.io.File(getCacheDir(), "shared_ref.mp4");
+                        try (java.io.FileOutputStream fos = new java.io.FileOutputStream(out)) {
+                            byte[] buf = new byte[32768];
+                            int n;
+                            while ((n = is.read(buf)) > 0) fos.write(buf, 0, n);
+                        }
+                        is.close();
+                        final String fileUrl = org.json.JSONObject.quote(Uri.fromFile(out).toString());
+                        webView.postDelayed(() -> {
+                            if (webView != null) {
+                                webView.evaluateJavascript("window.onWamdaSharedVideo && window.onWamdaSharedVideo(" + fileUrl + ");", null);
+                            }
+                        }, 800);
+                    }
+                } catch (Throwable ignored) {}
+            }
+        }
     }
 
     private void requestStudioPermissions() {

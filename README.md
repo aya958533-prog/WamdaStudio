@@ -4,7 +4,7 @@
 
 ## تحميل التطبيق (Android APK)
 نزّل أحدث نسخة جاهزة للتثبيت مباشرة من صفحة [Releases](https://github.com/aya958533-prog/WamdaStudio/releases/latest):
-- **[تحميل WamdaStudio.apk (v1.0.0)](https://raw.githubusercontent.com/aya958533-prog/WamdaStudio/main/releases/WamdaStudio.apk)** (`~258 KB` — Android 7.0+)
+- **[تحميل WamdaStudio.apk (v1.1.0)](https://raw.githubusercontent.com/aya958533-prog/WamdaStudio/main/releases/WamdaStudio.apk)** (`~266 KB` — Android 7.0+)
 
 ## المميزات الأساسية
 1. **مونتاج وتصدير محلي بلا حدود**:
@@ -27,3 +27,8 @@
 ./build_apk.sh
 ```
 (ملاحظة: يولّد السكربت مفتاح توقيع محلي جديد تلقائياً إذا لم يكن موجوداً، ويمكّنك من بناء `dist/WamdaStudio.apk` مباشرة عبر Android SDK build-tools.)
+
+## جديد في v1.1.0 — قلّد فيديو أو لينك (Style Cloner)
+- **تحليل فيديو مرجعي من موبايلك** (إطارات، تقطيع المشاهد، متوسط المدة، لوحة الألوان، الإضاءة، المقاس، الإيقاع، واختيار فلتر وموسيقى وكابشن مطابقين).
+- **تحليل روابط الفيديو** (، ، ، ) + دعم **مشاركة ← ومضة ستوديو** مباشرة من أندرويد ().
+- **تحويل البصمة إلى فيديو جديد بضغطة واحدة** سواء بمشاهد مولدة بألوان الفيديو المرجعي أو بصورك الخاصة.

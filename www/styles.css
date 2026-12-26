@@ -809,7 +809,7 @@ html, body {
   -webkit-backdrop-filter: blur(16px);
   border-top: 1px solid var(--border);
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   z-index: 30;
 }
 
@@ -823,7 +823,7 @@ html, body {
   justify-content: center;
   gap: 3px;
   font-family: var(--font-ar);
-  font-size: 10.5px;
+  font-size: 9.8px;
   font-weight: 700;
   cursor: pointer;
   position: relative;
@@ -1013,3 +1013,18 @@ html, body {
 .hidden-input { display: none; }
 .muted-note { font-size: 11px; color: var(--text-muted); line-height: 1.5; }
 .divider { height: 1px; background: var(--border); margin: 2px 0; }
+
+/* Compact header for narrow Android portrait screens */
+@media (max-width: 480px) {
+  .topbar { padding: 0 8px; gap: 6px; }
+  .brand-group { gap: 6px; flex: 1; overflow: hidden; }
+  .brand-mark { width: 28px; height: 28px; border-radius: 8px; }
+  .brand-name { font-size: 13px; overflow: hidden; text-overflow: ellipsis; }
+  .brand-sub { display: none; }
+  .top-actions { gap: 4px; flex-shrink: 0; }
+  .icon-btn { width: 30px; height: 30px; border-radius: 8px; }
+  .icon-btn svg { width: 15px; height: 15px; }
+  .ratio-pill { height: 30px; padding: 0 7px; font-size: 10.5px; }
+  .btn-export { height: 30px; padding: 0 10px; font-size: 12px; gap: 4px; }
+  .btn-export svg { width: 13px; height: 13px; }
+}

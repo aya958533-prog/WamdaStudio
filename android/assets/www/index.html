@@ -190,6 +190,77 @@
             </div>
           </div>
 
+          <!-- TAB 1B: CLONE REFERENCE VIDEO OR LINK -->
+          <div class="tab-pane" id="pane-clone">
+            <div class="sec-head">
+              <div class="sec-title">
+                <span>قلّد فيديو أو لينك</span>
+                <span class="tag tag-gold">تحليل ذكي حقيقي</span>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="muted-note">
+                ابعت أي <b>فيديو من موبايلك</b> أو <b>لينك</b> (أو اعمل <b>مشاركة ← ومضة ستوديو</b> من TikTok أو YouTube)، وسأقوم بتحليل <b>التقطيع والإيقاع والألوان والإضاءة والمقاس</b> وبناء فيديو جديد بنفس الستايل فوراً.
+              </div>
+              <button class="btn btn-primary btn-block" id="btnPickRefVideo">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+                <span>اختر فيديو مرجعي من الموبايل (أدق 100%)</span>
+              </button>
+
+              <div class="divider"></div>
+
+              <div class="field">
+                <label>أو الصق لينك الفيديو (YouTube / Shorts / TikTok / MP4)</label>
+                <div style="display:flex;gap:6px">
+                  <input class="input input-mono" id="refLinkInput" placeholder="https://youtube.com/shorts/..." style="flex:1" />
+                  <button class="btn btn-teal" id="btnAnalyzeRefLink">تحليل</button>
+                </div>
+              </div>
+
+              <div id="refProgressWrap" style="display:none;flex-direction:column;gap:5px">
+                <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-secondary)">
+                  <span id="refProgressText">جاري تحليل الإطارات...</span>
+                  <span id="refProgressPct" style="font-family:var(--font-mono);color:var(--gold)">0%</span>
+                </div>
+                <div class="progress-track"><div class="progress-fill" id="refProgressFill"></div></div>
+              </div>
+            </div>
+
+            <!-- Blueprint Analysis Report -->
+            <div class="card" id="refBlueprintCard" style="display:none">
+              <div class="sec-head">
+                <div class="sec-title">
+                  <span>بصمة الستايل المستخرجة</span>
+                  <span class="tag" id="bpPacingTag">ديناميكي</span>
+                </div>
+                <span style="font-family:var(--font-mono);font-size:10.5px;color:var(--gold)" id="bpRatioTag">9:16</span>
+              </div>
+
+              <div style="display:flex;gap:10px;align-items:center">
+                <img id="bpThumb" alt="" style="width:68px;height:86px;object-fit:cover;border-radius:8px;border:1px solid var(--border);background:#000;flex-shrink:0;display:none" />
+                <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:5px">
+                  <div id="bpTitle" style="font-weight:700;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
+                  <div id="bpStatsText" class="muted-note"></div>
+                  <div id="bpSwatches" style="display:flex;gap:6px;align-items:center;margin-top:2px"></div>
+                </div>
+              </div>
+
+              <div class="field">
+                <label>موضوع أو نص الفيديو الجديد (اختياري — كل سطر لمشهد)</label>
+                <textarea class="textarea" id="bpScriptInput" placeholder="اكتب كلامك أو فكرتك هنا لتظهر على نفس تقطيع وألوان الفيديو المرجعي..."></textarea>
+              </div>
+
+              <div class="btn-row">
+                <button class="btn btn-primary" id="btnApplyBlueprint" style="flex:1">اعمل فيديو بنفس الستايل</button>
+                <button class="btn btn-teal" id="btnApplyBlueprintMedia">+ ضيف صوري</button>
+              </div>
+              <button class="btn btn-sm btn-block" id="btnGeminiReplicaScript">توليد سكريبت مطابق بـ Gemini AI (اختياري)</button>
+            </div>
+          </div>
+
           <!-- TAB 2: SCRIPT-TO-VIDEO & SMART AI -->
           <div class="tab-pane" id="pane-ai">
             <div class="sec-head">
@@ -462,11 +533,17 @@
         </svg>
         <span>مونتاج</span>
       </button>
+      <button class="dock-btn" data-tab="clone">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+        </svg>
+        <span>قلّد</span>
+      </button>
       <button class="dock-btn" data-tab="ai">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M12 2l2.4 7.4H22l-6 4.6 2.3 7L12 16.4 5.7 21l2.3-7L2 9.4h7.6z"/>
         </svg>
-        <span>سكريبت AI</span>
+        <span>سكريبت</span>
       </button>
       <button class="dock-btn" data-tab="captions">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -478,13 +555,13 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
         </svg>
-        <span>صوت وإيقاع</span>
+        <span>صوت</span>
       </button>
       <button class="dock-btn" data-tab="grade">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M12 8h7"/><path d="M12 16h5"/>
         </svg>
-        <span>فلاتر و AI</span>
+        <span>فلاتر وAI</span>
       </button>
     </nav>
   </div>
@@ -492,6 +569,8 @@
   <!-- Hidden file pickers -->
   <input type="file" id="mediaFileInput" class="hidden-input" accept="image/*,video/*" multiple />
   <input type="file" id="audioFileInput" class="hidden-input" accept="audio/*" />
+  <input type="file" id="refVideoInput" class="hidden-input" accept="video/*" />
+  <input type="file" id="refCustomMediaInput" class="hidden-input" accept="image/*,video/*" multiple />
 
   <!-- Export Modal -->
   <div class="modal-backdrop" id="exportModal">
@@ -562,6 +641,7 @@
   <script src="scenes.js"></script>
   <script src="audio.js"></script>
   <script src="ai.js"></script>
+  <script src="clone.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

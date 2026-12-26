@@ -1435,10 +1435,213 @@
     });
   }
 
+  // --- Clone Reference Video / Link Controller ---
+  let currentBlueprint = null;
+  let pendingCustomMedia = [];
+
+  function setRefProgress(show, pct, msg) {
+    $('refProgressWrap').style.display = show ? 'flex' : 'none';
+    if (show) {
+      $('refProgressFill').style.width = `${pct}%`;
+      $('refProgressPct').textContent = `${pct}%`;
+      $('refProgressText').textContent = msg || 'جاري التحليل...';
+    }
+  }
+
+  function renderBlueprintCard(bp) {
+    currentBlueprint = bp;
+    $('refBlueprintCard').style.display = 'flex';
+    const paceMap = { fast: 'سريع فيروسي', dynamic: 'ديناميكي', calm: 'سينمائي هادئ' };
+    $('bpPacingTag').textContent = paceMap[bp.pacing] || 'ديناميكي';
+    $('bpRatioTag').textContent = `${bp.ratio} • ${bp.bpm} BPM`;
+    $('bpTitle').textContent = bp.title || 'فيديو مرجعي';
+    $('bpStatsText').textContent = `${bp.cuts} مشاهد • متوسط اللقطة ${bp.avgShotDur}ث • المدة ${bp.duration}ث • فلتر ${bp.grade.lut.toUpperCase()}`;
+
+    const th = $('bpThumb');
+    if (bp.thumbDataUrl) {
+      th.src = bp.thumbDataUrl;
+      th.style.display = 'block';
+    } else {
+      th.style.display = 'none';
+    }
+
+    const sw = $('bpSwatches');
+    sw.innerHTML = '';
+    (bp.palette || []).forEach(hex => {
+      const dot = document.createElement('span');
+      dot.style.width = '20px';
+      dot.style.height = '20px';
+      dot.style.borderRadius = '6px';
+      dot.style.background = hex;
+      dot.style.border = '1px solid rgba(255,255,255,0.22)';
+      dot.title = hex;
+      sw.appendChild(dot);
+    });
+    if (!$('bpScriptInput').value.trim() && bp.title && bp.title !== 'فيديو مرجعي') {
+      $('bpScriptInput').placeholder = `مثال: فيديو جديد بنفس أسلوب "${bp.title.slice(0, 32)}"`;
+    }
+  }
+
+  async function applyBlueprintToStudio(customMediaList) {
+    if (!currentBlueprint) return;
+    pushHistory();
+    const built = window.WamdaClone.buildProjectFromBlueprint(
+      currentBlueprint,
+      $('bpScriptInput').value.trim(),
+      customMediaList && customMediaList.length ? customMediaList : null
+    );
+    project.ratio = built.ratio;
+    project.grade = built.grade;
+    project.musicStyle = built.musicStyle;
+    project.bpm = built.bpm;
+    project.captionConfig = built.captionConfig;
+    project.beatPulseEnabled = built.beatPulseEnabled;
+    project.clips = built.clips;
+    project.captions = built.captions;
+    selectedClipIdx = 0;
+    playhead = 0;
+    audioLoadedForStyle = '';
+    await ensureMusicReady();
+    syncAllUI();
+    persistProjects();
+    document.querySelector('.dock-btn[data-tab="edit"]').click();
+    showToast(`تم بناء فيديو جديد بنفس الستايل (${built.clips.length} مشاهد • ${built.bpm} BPM)!`);
+  }
+
+  function bindCloneEvents() {
+    if (!window.WamdaClone) return;
+    $('btnPickRefVideo').addEventListener('click', () => $('refVideoInput').click());
+    $('refVideoInput').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      e.target.value = '';
+      if (!file) return;
+      try {
+        setRefProgress(true, 8, 'جاري فتح الفيديو المرجعي...');
+        const bp = await window.WamdaClone.analyzeVideoFile(file, file.name, (pct, msg) => setRefProgress(true, pct, msg));
+        setRefProgress(false);
+        renderBlueprintCard(bp);
+        showToast('تم استخراج بصمة الفيديو! اضغط (اعمل فيديو بنفس الستايل)');
+      } catch (err) {
+        setRefProgress(false);
+        showToast(err.message || 'تعذر تحليل الفيديو');
+      }
+    });
+
+    $('btnAnalyzeRefLink').addEventListener('click', async () => {
+      const url = $('refLinkInput').value.trim();
+      if (!url) { showToast('الصق لينك الفيديو أولاً'); return; }
+      try {
+        setRefProgress(true, 12, 'جاري تحليل الرابط...');
+        const bp = await window.WamdaClone.analyzeVideoLink(url, (pct, msg) => setRefProgress(true, pct, msg));
+        setRefProgress(false);
+        renderBlueprintCard(bp);
+        showToast('تم تحليل ستايل الرابط بنجاح!');
+      } catch (err) {
+        setRefProgress(false);
+        showToast(err.message || 'تعذر تحليل الرابط');
+      }
+    });
+
+    $('btnApplyBlueprint').addEventListener('click', () => applyBlueprintToStudio(null));
+
+    $('btnApplyBlueprintMedia').addEventListener('click', () => {
+      if (!currentBlueprint) return;
+      $('refCustomMediaInput').click();
+    });
+
+    $('refCustomMediaInput').addEventListener('change', (e) => {
+      const files = Array.from(e.target.files || []);
+      e.target.value = '';
+      if (!files.length) return;
+      pendingCustomMedia = [];
+      let loaded = 0;
+      const doneOne = () => {
+        loaded++;
+        if (loaded >= files.length) {
+          applyBlueprintToStudio(pendingCustomMedia);
+        }
+      };
+      files.forEach((file, idx) => {
+        const url = URL.createObjectURL(file);
+        const mid = 'refm_' + Date.now() + '_' + idx;
+        if (file.type.startsWith('video/')) {
+          const v = document.createElement('video');
+          v.src = url; v.muted = true; v.playsInline = true;
+          v.onloadedmetadata = () => {
+            mediaCache[mid] = v;
+            pendingCustomMedia[idx] = { type: 'video', mediaId: mid, label: file.name.slice(0, 12) };
+            doneOne();
+          };
+          v.onerror = doneOne;
+        } else {
+          const img = new Image();
+          img.onload = () => {
+            mediaCache[mid] = img;
+            const tc = document.createElement('canvas');
+            tc.width = 120; tc.height = 80;
+            tc.getContext('2d').drawImage(img, 0, 0, 120, 80);
+            pendingCustomMedia[idx] = { type: 'image', mediaId: mid, thumbUrl: tc.toDataURL('image/jpeg', 0.7), label: file.name.slice(0, 12) };
+            doneOne();
+          };
+          img.onerror = doneOne;
+          img.src = url;
+        }
+      });
+    });
+
+    $('btnGeminiReplicaScript').addEventListener('click', async () => {
+      if (!currentBlueprint) return;
+      try {
+        showToast('جاري كتابة سكريبت مطابق بـ Gemini AI...');
+        const script = await window.WamdaClone.generateReplicaScriptWithGemini(
+          aiConfig.geminiKey,
+          currentBlueprint,
+          $('bpScriptInput').value.trim()
+        );
+        if (script) {
+          $('bpScriptInput').value = script;
+          showToast('تم توليد السكريبت المطابق! اضغط (اعمل فيديو بنفس الستايل)');
+        }
+      } catch (err) {
+        showToast(err.message || 'تعذر الاتصال بـ Gemini API');
+      }
+    });
+  }
+
+  // Android Share-to-Wamda callbacks
+  window.onWamdaSharedLink = function (sharedText) {
+    const match = String(sharedText || '').match(/https?:\/\/\S+/i);
+    const url = match ? match[0] : String(sharedText || '').trim();
+    document.querySelector('.dock-btn[data-tab="clone"]')?.click();
+    if (url && /^https?:\/\//i.test(url)) {
+      $('refLinkInput').value = url;
+      showToast('تم استلام الرابط — جاري التحليل...');
+      $('btnAnalyzeRefLink').click();
+    } else if (sharedText) {
+      $('bpScriptInput').value = sharedText;
+    }
+  };
+
+  window.onWamdaSharedVideo = async function (fileUrl) {
+    document.querySelector('.dock-btn[data-tab="clone"]')?.click();
+    if (!fileUrl || !window.WamdaClone) return;
+    try {
+      setRefProgress(true, 10, 'جاري تحليل الفيديو المشارك...');
+      const bp = await window.WamdaClone.analyzeVideoFile(fileUrl, 'فيديو مشارك', (pct, msg) => setRefProgress(true, pct, msg));
+      setRefProgress(false);
+      renderBlueprintCard(bp);
+      showToast('تم تحليل الفيديو المشارك بنجاح!');
+    } catch (err) {
+      setRefProgress(false);
+      showToast(err.message || 'تعذر تحليل الفيديو المشارك');
+    }
+  };
+
   // --- Boot Studio ---
   loadSavedProjects();
   buildStaticGrids();
   bindEvents();
+  bindCloneEvents();
   syncAllUI();
 
   // Populate default script box
