@@ -4,7 +4,7 @@
 
 ## تحميل التطبيق (Android APK)
 نزّل أحدث نسخة جاهزة للتثبيت مباشرة من صفحة [Releases](https://github.com/aya958533-prog/WamdaStudio/releases/latest):
-- **[تحميل WamdaStudio.apk (v1.0.0)](https://github.com/aya958533-prog/WamdaStudio/releases/download/v1.0.0/WamdaStudio.apk)** (`~258 KB` — Android 7.0+)
+- **[تحميل WamdaStudio.apk (v1.0.0)](https://raw.githubusercontent.com/aya958533-prog/WamdaStudio/main/releases/WamdaStudio.apk)** (`~258 KB` — Android 7.0+)
 
 ## المميزات الأساسية
 1. **مونتاج وتصدير محلي بلا حدود**:
